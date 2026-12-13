@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#172b4d">
+<title>MathPath — Your Mathematics Journey</title>
+<style>
+:root{--navy:#172b4d;--blue:#3768d8;--pale:#eef3ff;--ink:#1e293b;--muted:#64748b;--line:#e2e8f0;--green:#16845b;--bg:#f6f8fc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(125deg,#14243f,#263f70);color:white;padding:26px max(20px,calc((100% - 1100px)/2)) 30px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-weight:800;font-size:1.2rem;letter-spacing:.3px}.tag{font-size:.8rem;color:#dbeafe;border:1px solid #6680aa;padding:5px 10px;border-radius:99px}
+h1{font-size:clamp(1.8rem,5vw,2.7rem);line-height:1.12;margin:28px 0 8px}header p{color:#d6e2f7;max-width:620px;margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 18px 60px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:-2px}
+.stat,.panel,.course,.lessonbox{background:white;border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 4px 16px #1e293b08}
+.stat strong{display:block;font-size:1.45rem}.stat span{font-size:.84rem;color:var(--muted)}
+.sectionhead{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:30px 0 13px}.sectionhead h2{margin:0;font-size:1.35rem}.muted{color:var(--muted);font-size:.9rem}
+.progress{height:9px;background:#e8edf5;border-radius:99px;overflow:hidden;margin-top:10px}.bar{height:100%;width:0;background:var(--green);transition:width .25s}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.course{display:flex;gap:13px;align-items:flex-start;cursor:pointer;text-align:left;color:inherit;width:100%;font:inherit;transition:.15s}
+.course:hover{border-color:#9bb4f2;transform:translateY(-1px)}.course:focus-visible,button:focus-visible{outline:3px solid #8bb2ff;outline-offset:2px}
+.num{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:11px;background:var(--pale);color:var(--blue);font-weight:800}
+.course h3{font-size:1rem;margin:0 0 3px}.course p{font-size:.85rem;color:var(--muted);margin:0}.course small{display:block;color:var(--green);font-weight:650;margin-top:8px}
+button{font:inherit}.primary,.secondary{border:0;border-radius:10px;padding:10px 15px;cursor:pointer;font-weight:700}.primary{background:var(--blue);color:white}.secondary{background:#edf2fa;color:var(--ink)}
+.lessonbox{margin-top:18px;display:none}.lessonbox.active{display:block}.lesson-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.lesson-top h2{margin:0;font-size:1.3rem}.close{border:0;background:transparent;font-size:1.5rem;cursor:pointer;color:var(--muted)}
+.lesson-content{max-width:760px}.lesson-content h3{margin:22px 0 6px}.example{background:#f2f6ff;border-left:4px solid var(--blue);padding:12px 15px;border-radius:8px;margin:12px 0}.question{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.answer{background:#f7f9fc;border:1px solid var(--line);padding:10px;border-radius:9px;cursor:pointer;text-align:left}.answer:hover{border-color:var(--blue)}.feedback{font-weight:650;margin-top:10px;min-height:24px}.good{color:var(--green)}.bad{color:#b45309}
+footer{text-align:center;color:var(--muted);font-size:.82rem;padding:22px}
+@media(max-width:650px){.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}.grid{grid-template-columns:1fr}.sectionhead{align-items:start;flex-direction:column}.answers{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div class="brand">✦ MathPath</div><div class="tag">Your personal maths classroom</div></div>
+ <h1>Build your maths skills,<br>one step at a time.</h1>
+ <p>Start with the foundations, practise each idea, and gradually work towards advanced mathematics.</p>
+</header>
+<main class="wrap">
+ <section class="stats" aria-label="Your progress">
+  <div class="stat"><strong id="completed">0</strong><span>Lessons completed</span></div>
+  <div class="stat"><strong id="percent">0%</strong><span>Roadmap progress</span></div>
+  <div class="stat"><strong id="next">Foundations</strong><span>Current stage</span></div>
+ </section>
+ <div class="panel" style="margin-top:14px">
+  <div style="display:flex;justify-content:space-between;gap:10px"><strong>Overall progress</strong><span id="progressLabel" class="muted">0 of 34 lessons</span></div>
+  <div class="progress"><div class="bar" id="progressBar"></div></div>
+ </div>
+ <div class="sectionhead"><div><h2>Your learning roadmap</h2><div class="muted">Choose a stage to open its first lesson.</div></div></div>
+ <section class="grid" id="courses"></section>
+ <section class="lessonbox" id="lesson" aria-live="polite">
+  <div class="lesson-top"><div><div class="muted" id="lessonStage"></div><h2 id="lessonTitle"></h2></div><button class="close" id="closeLesson" aria-label="Close lesson">×</button></div>
+  <div class="lesson-content" id="lessonBody"></div>
+ </section>
+ <div class="panel" style="margin-top:22px">
+  <strong>How to use MathPath</strong>
+  <p class="muted" style="margin-bottom:0">Read the explanation, study the worked example, then answer the practice question. You can return to lessons whenever you like. Your completion progress is saved in this browser on this device.</p>
+ </div>
+</main>
+<footer>MathPath · A learning project you can expand as you learn to code.</footer>
+<script>
+const stages=[
+ {name:"Level 1 · Foundations",desc:"Build confidence with numbers and calculations.",topics:["Addition and subtraction","Multiplication and division","Factors and multiples","LCM and HCF","Positive and negative numbers","Fractions","Decimals","Percentages","Ratios and proportions","Powers and square roots"]},
+ {name:"Level 2 · Pre-algebra",desc:"Begin using letters, patterns and equations.",topics:["Order of operations","Variables and expressions","Simplifying expressions","Substitution","One-step equations","Two-step equations","Inequalities","Rearranging formulas","Sequences"]},
+ {name:"Level 3 · Core maths",desc:"Develop algebra, geometry and graphs.",topics:["Linear equations","Simultaneous equations","Expanding brackets","Factorisation","Quadratic equations","Functions and graphs","Geometry and angles","Area and volume","Pythagoras and trigonometry"]},
+ {name:"Level 4 · Advanced algebra",desc:"Prepare for higher-level mathematics.",topics:["Polynomials","Exponents and logarithms","Advanced functions","Trigonometry","Coordinate geometry","Complex numbers"]},
+ {name:"Level 5 · Pre-university",desc:"Meet the main ideas used in A-level maths.",topics:["Limits","Differentiation","Integration","Vectors","Matrices","Sequences and series"]},
+ {name:"Level 6 · University",desc:"Explore the mathematics used in science and technology.",topics:["Multivariable calculus","Linear algebra","Differential equations","Probability and statistics","Discrete mathematics","Mathematical proofs","Real analysis"]},
+ {name:"Level 7 · Specialisation",desc:"Choose a direction for deeper study.",topics:["Physics and engineering maths","AI and computer science maths","Economics and quantitative finance"]}
+];
+const lessons={
+"Addition and subtraction":{intro:"Addition combines amounts. Subtraction finds the difference between amounts.",example:"Example: 28 + 15 = 43. You can split 15 into 10 and 5: 28 + 10 = 38, then 38 + 5 = 43.",q:"What is 36 + 27?",a:["53","63","62","73"],correct:1,why:"36 + 20 = 56, then 56 + 7 = 63."},
+"Multiplication and division":{intro:"Multiplication is repeated addition. Division shares an amount into equal groups.",example:"Example: 4 × 6 means four groups of six: 6 + 6 + 6 + 6 = 24. So 24 ÷ 4 = 6.",q:"What is 8 × 7?",a:["54","56","64","48"],correct:1,why:"8 groups of 7 make 56."},
+"Factors and multiples":{intro:"A factor divides a number exactly. A multiple is the result of multiplying a number by a whole number.",example:"Factors of 12 include 1, 2, 3, 4, 6 and 12. The first multiples of 5 are 5, 10, 15 and 20.",q:"Which number is a factor of 18?",a:["5","7","6","10"],correct:2,why:"18 ÷ 6 = 3, with no remainder."},
+"Fractions":{intro:"A fraction represents part of a whole. The top number is the numerator; the bottom number is the denominator.",example:"For 1/4 + 2/4, the denominators are the same, so add the numerators: 1/4 + 2/4 = 3/4. When denominators differ, first find a common denominator.",q:"What is 2/7 + 3/7?",a:["5/14","6/7","5/7","1/7"],correct:2,why:"Keep the denominator 7 and add 2 + 3. The answer is 5/7."},
+"Decimals":{intro:"Decimals show parts of a whole using place value. The first digit after the decimal point is tenths; the second is hundredths.",example:"0.4 means four tenths. 0.25 means twenty-five hundredths. When adding decimals, line up the decimal points.",q:"What is 0.4 + 0.3?",a:["0.7","0.43","0.12","7"],correct:0,why:"Four tenths plus three tenths equals seven tenths: 0.7."},
+"Percentages":{intro:"Percent means 'out of 100'. So 25% means 25 out of every 100, or one quarter.",example:"To find 10% of 80, divide 80 by 10. The answer is 8.",q:"What is 50% of 36?",a:["9","16","18","24"],correct:2,why:"50% means half. Half of 36 is 18."},
+"Order of operations":{intro:"Use BODMAS to decide the order of calculations: Brackets, Orders, Division and Multiplication, Addition and Subtraction.",example:"For 3 + 4 × 2, multiply first: 4 × 2 = 8. Then add 3. The answer is 11.",q:"What is 5 + 3 × 4?",a:["32","17","20","23"],correct:1,why:"Multiply first: 3 × 4 = 12. Then 5 + 12 = 17."},
+"One-step equations":{intro:"An equation says two expressions are equal. To find an unknown, use the opposite operation on both sides.",example:"If x + 5 = 12, subtract 5 from both sides. Therefore x = 7.",q:"Solve: x + 8 = 14",a:["6","8","22","7"],correct:0,why:"Subtract 8 from both sides: x = 14 − 8 = 6."}
+};
+let completed=new Set(JSON.parse(localStorage.getItem("mathpath-completed")||"[]"));
+let current=null;
+const total=stages.reduce((n,s)=>n+s.topics.length,0);
+function update(){
+ const count=completed.size, pct=Math.round(count/total*100);
+ document.getElementById("completed").textContent=count;
+ document.getElementById("percent").textContent=pct+"%";
+ document.getElementById("progressLabel").textContent=count+" of "+total+" lessons";
+ document.getElementById("progressBar").style.width=pct+"%";
+ const nextStage=stages.find(s=>s.topics.some(t=>!completed.has(t)));
+ document.getElementById("next").textContent=nextStage?nextStage.name.split("·")[1].trim():"Completed!";
+ localStorage.setItem("mathpath-completed",JSON.stringify([...completed]));
+ renderCourses();
+}
+function renderCourses(){
+ const root=document.getElementById("courses");root.innerHTML="";
+ stages.forEach((s,i)=>{
+  const done=s.topics.filter(t=>completed.has(t)).length;
+  const b=document.createElement("button");b.className="course";
+  b.innerHTML=`<div class="num">${i+1}</div><div><h3>${s.name}</h3><p>${s.desc}</p><small>${done}/${s.topics.length} lessons completed</small></div>`;
+  b.addEventListener("click",()=>openLesson(i,s.topics.find(t=>!completed.has(t))||s.topics[0]));root.appendChild(b);
+ });
+}
+function openLesson(stageIndex,topic){
+ current={stageIndex,topic};const data=lessons[topic]||{intro:`This is your introduction to ${topic.toLowerCase()}. This topic builds on earlier skills. Work through the ideas slowly, write down examples, and practise until you can explain the method in your own words.`,example:"As you study this topic, create a worked example in your notebook. Identify what information is given, what you need to find, and which mathematical rule connects them.",q:"What is the best way to learn a new maths topic?",a:["Memorise without understanding","Skip the examples","Understand an example, then practise","Only use a calculator"],correct:2,why:"Understanding worked examples and then practising helps you build skills you can use on new problems."};
+ document.getElementById("lessonStage").textContent=stages[stageIndex].name;
+ document.getElementById("lessonTitle").textContent=topic;
+ document.getElementById("lessonBody").innerHTML=`<h3>1. Understand the idea</h3><p>${data.intro}</p><h3>2. Worked example</h3><div class="example">${data.example}</div><h3>3. Check your understanding</h3><div class="question"><strong>${data.q}</strong><div class="answers">${data.a.map((a,i)=>`<button class="answer" data-answer="${i}">${String.fromCharCode(65+i)}. ${a}</button>`).join("")}</div><div class="feedback" id="feedback"></div></div><button class="primary" id="completeBtn" ${completed.has(topic)?"disabled":""}>${completed.has(topic)?"Lesson completed ✓":"Mark lesson complete"}</button><p class="muted">Tip: If you got the question wrong, read the explanation and try again before marking the lesson complete.</p>`;
+ document.querySelectorAll("[data-answer]").forEach(btn=>btn.addEventListener("click",()=>{const f=document.getElementById("feedback");if(Number(btn.dataset.answer)===data.correct){f.textContent="Correct! "+data.why;f.className="feedback good";}else{f.textContent="Not quite. Try again, and look back at the worked example.";f.className="feedback bad";}}));
+ document.getElementById("completeBtn").addEventListener("click",()=>{completed.add(topic);update();openLesson(stageIndex,topic);});
+ const panel=document.getElementById("lesson");panel.classList.add("active");panel.scrollIntoView({behavior:"smooth",block:"start"});
+}
+document.getElementById("closeLesson").addEventListener("click",()=>document.getElementById("lesson").classList.remove("active"));
+renderCourses();update();
+</script>
+</body>
+</html>
